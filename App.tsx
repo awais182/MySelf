@@ -1,38 +1,30 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, {useCallback, useState} from 'react';
+import {StatusBar, StyleSheet, View} from 'react-native';
+import BottomTabs from './src/navigation/BottomTabs';
+import SplashScreen from './src/components/SplashScreen';
+import {ThemeProvider, useTheme} from './src/context/ThemeContext';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function AppContent() {
+  const [ready, setReady] = useState(false);
+  const completeSplash = useCallback(() => setReady(true), []);
+  const {theme} = useTheme();
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
+      <StatusBar
+        backgroundColor={theme.background}
+        barStyle={theme.mode === 'dark' ? 'light-content' : 'dark-content'}
+      />
+      {ready ? <BottomTabs /> : <SplashScreen onComplete={completeSplash} />}
+    </View>
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
+function App() {
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
 
